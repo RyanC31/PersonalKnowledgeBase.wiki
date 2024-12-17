@@ -10,34 +10,68 @@
 
 ## Installation
 
-- I installed the ElasticSearch v7.7.6 extension in Virtual Studio Code.
-- I opened the folder where I would be developing this project.
-- I opened a PowerShell terminal.
+**Install docker desktop**
 
-**Creating a virtual environment**
+[docker install](https://docs.docker.com/desktop/setup/install/windows-install/)
 
-`python -m venv elastic_search`
+**Downloading elasticsearch and kibana**
 
-**Activating the virtual environment**
-
-`cd elastic_search`
-
-`Scripts\activate`
-
-**Installing ellasticsearch**
-
-`pip install elasticsearch`
-
-`deactivate`
+In a file named docker-compose.yaml copy the following:
 
 
+    version: '3.8'
+
+    services:
+
+       elasticsearch:
+
+         image: elasticsearch:7.17.9
+
+         ports:
+
+           - '9200:9200'
+
+         environment:
+
+           - discovery.type=single-node
+
+         ulimits:
+
+           memlock:
+
+             soft: -1
+
+             hard: -1
+
+       kibana:
+
+         image: kibana:7.17.9
+
+         ports:
+
+           - '5601:5601'
 
 
-**Install docker**
+**Install elasticsearch and kibana images**
 
-`pip install docker`
+- In your file explorer navigate to your docker-compose.yaml and open a terminal.
+- Run the following command:
 
-**
+`docker compose up`
+
+Now you should have a running container for both elasticsearch and kibana. Open Docker Desktop to see the container named after the file you composed in.
+
+![image](https://github.com/user-attachments/assets/7f18348f-737b-4d82-a424-a57934617674)
+
+Searching the following will show these processes:
+    
+  **Elasticsearch:**
+
+    https://localhost:9200
+
+  **Kibana:**
+
+    https://localhost:5601
 
 
 ## Comparison to Relational Databases
@@ -46,6 +80,72 @@
 - Tables are known as patterns or types
 - Rows are called documents
 - Columns are called fields
+
+## Basic CRUD operations using Kibana
+
+- Navigate to Kibana (local host 5601)
+- Click the three bars in the top left of the browser and scroll down to Dev Tools
+- In the console:
+
+      #Creating an index named product
+
+      PUT product
+    
+      #Creating a document 
+
+      POST product/_doc
+
+      {
+
+        "productId": 1,
+
+        "name": "Mobile",
+
+        "quantity": 1,
+
+        "price":1000
+
+      }
+
+      #Assigning an id to a document
+
+      PUT product/_doc/1
+
+      {
+
+        "productId": 1,
+
+        "name": "Mobile",
+
+        "quantity": 1,
+
+        "price":1000
+
+      }
+
+      #Getting a specific document
+
+      GET product/_doc/1
+
+      #Update document 1 to have a price of 2000
+
+      PUT product/_doc/1
+
+      {
+
+        "productId": 1,
+
+        "name": "Mobile",
+
+        "quantity": 1,
+
+        "price":2000
+
+      }
+
+      #Deleting document 1
+
+      DELETE product/_doc/1
 
 ---
 
