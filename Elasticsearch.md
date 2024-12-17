@@ -243,20 +243,51 @@ Searching the following will show these processes:
 
 4. Do an auto-suggest search
 
-      GET product/_search
-      {
-        "query": {
-          "match": {
-            "name": {
-              "query": "Mo",
-              "analyzer": "standard"
+        GET product/_search
+        {
+          "query": {
+            "match": {
+              "name": {
+                "query": "Mo",
+                "analyzer": "standard"
+              }
             }
           }
         }
-      }
 
 - Running this operation should return a reference to the document with "name": "Mobile"
 
+
+## Boolean Query
+
+- Boolean queries take multiple queries classified as must, should, and must_not
+- These queries are returned as Boolean values for each document and must be true for must queries, can be true for should queries...
+
+[Boolean Query Documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-bool-query.html)
+
+      #Get all documents that do not have a price less than or 
+      # equal to 5000 and has name tablet
+      GET products/_search
+      {
+        "query": {
+          "bool": {
+            "must_not": [
+              {"range": {
+                 "price": {
+                   "lte": 5000
+                 }
+              }}
+            ],
+            "filter": [
+              {
+                "term": {
+                  "name": "tablet"
+                }
+              }
+            ]
+          }
+        }
+      }
 ---
 
 Contributor: Ryan Cooke
