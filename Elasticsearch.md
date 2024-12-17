@@ -67,11 +67,11 @@ Searching the following will show these processes:
     
   **Elasticsearch:**
 
-    https://localhost:9200
+    http://localhost:9200
 
   **Kibana:**
 
-    https://localhost:5601
+    http://localhost:5601
 
 
 ## Comparison to Relational Databases
@@ -88,64 +88,174 @@ Searching the following will show these processes:
 - In the console:
 
       #Creating an index named product
-
       PUT product
     
       #Creating a document 
-
       POST product/_doc
-
       {
-
         "productId": 1,
-
         "name": "Mobile",
-
         "quantity": 1,
-
         "price":1000
-
       }
 
       #Assigning an id to a document
-
       PUT product/_doc/1
-
       {
-
         "productId": 1,
-
         "name": "Mobile",
-
         "quantity": 1,
-
         "price":1000
-
       }
 
       #Getting a specific document
-
       GET product/_doc/1
 
       #Update document 1 to have a price of 2000
-
       PUT product/_doc/1
-
       {
-
         "productId": 1,
-
         "name": "Mobile",
-
         "quantity": 1,
-
         "price":2000
-
       }
 
       #Deleting document 1
-
       DELETE product/_doc/1
+
+
+
+## Match and Match-all 
+
+      #Match All
+      GET product/_search
+      {
+        "query": {
+          "match_all": {}
+        }
+      }
+
+      #Match
+      GET product/_search
+      {
+        "query": {
+          "match": {
+            "name": {
+              "query": "Mobile"
+            }
+          }
+        }
+      }
+
+
+## Fuzzy Query
+
+- Query responses that give similar matches. For example if you were to look something up in a modern search engine, missing a letter or some other form of spelling error, you would still likely get results of what you were looking for. This is done using fuzzy queries.
+
+[Elasticsearch Fuzzy Query Documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-fuzzy-query.html)
+
+      GET product/_search
+      {
+        "query": {
+          "fuzzy": {
+            "name": {
+              "value": "Moble"
+            }
+          }
+        }
+      }
+
+- More information on specifying parameters can be found in the documentation linked above.
+- An important parameter is "fuzziness" which determines how close results must be to what was typed.
+
+## Fetching particular fields
+
+      #"fields" are the fields you wish to be returned
+      #"_source" is set to false to avoid all other parameters from being returned
+
+      POST product/_search
+      {
+        "query": {
+          "match": {
+            "name": "Mobile"
+          }
+        },
+        "fields": [
+          "productId",
+          "name"
+        ],
+        "_source": false
+      }
+
+## Implementing Edge N-Gram
+
+- Edge N-Gram tokenizes words to be able to attribute multiple portions of words with the full word, e.g. SUN --> S, SU, SUN
+
+**STEPS:**
+
+1. Create an edge-ngram filter and analyzer on the index
+
+       PUT product
+       {
+         "settings": {
+           "analysis": {
+             "filter": {
+               "ngram_filter": {
+                 "type": "edge_ngram",
+                 "min_gram": 1,
+                 "max_gram": 6
+               }
+             },
+             "analyzer": {
+               "ngram_analyzer": {
+                 "type": "custom",
+                 "tokenizer": "standard",
+                 "filter": [
+                   "lowercase",
+                   "ngram_filter" ]
+               }
+             }
+           }
+         }
+       }
+
+2. Do a mapping of analyzer on top of the field which you want to create tokens or want auto suggestions.
+
+       PUT product/_mapping 
+       {
+         "properties": {
+           "name": {
+             "type": "text",
+             "analyzer": "ngram_analyzer"
+           }
+         }
+       }
+
+3. Put some documents in the index created
+
+        PUT product/_doc/1
+        {
+          "productId": 1,
+          "name": "Mobile",
+          "quantity": 1,
+          "price":1000
+        }
+
+4. Do an auto-suggest search
+
+      GET product/_search
+      {
+        "query": {
+          "match": {
+            "name": {
+              "query": "Mo",
+              "analyzer": "standard"
+            }
+          }
+        }
+      }
+
+- Running this operation should return a reference to the document with "name": "Mobile"
 
 ---
 
