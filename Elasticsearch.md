@@ -27,6 +27,7 @@
 **Installing ellasticsearch**
 
 `pip install elasticsearch`
+
 `deactivate`
 
 
@@ -38,6 +39,13 @@
 
 **
 
+
+## Comparison to Relational Databases
+
+- Databases are known as indexes
+- Tables are known as patterns or types
+- Rows are called documents
+- Columns are called fields
 
 ---
 
